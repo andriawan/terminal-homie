@@ -1,0 +1,53 @@
+---
+- name: "{{ tool.name }} | read installed version"
+  ansible.builtin.slurp:
+    src: "/opt/{{ tool.name }}/.version"
+  register: tool_version_file
+  failed_when: false
+
+- name: "{{ tool.name }} | compute install state and archive path"
+  ansible.builtin.set_fact:
+    tool_needs_install: >-
+      {{ tool_version_file.content is not defined
+         or (tool_version_file.content | b64decode | trim) != tool.version }}
+    tool_archive: >-
+      {{ download_dir }}/{{ tool.name }}-{{ tool.version }}.{{ 'zip' if tool.url.endswith('.zip') else 'tar.gz' }}
+
+- name: "{{ tool.name }} | download release"
+  ansible.builtin.get_url:
+    url: "{{ tool.url }}"
+    dest: "{{ tool_archive }}"
+    mode: "0644"
+  when: tool_needs_install
+
+- name: "{{ tool.name }} | ensure install directory"
+  ansible.builtin.file:
+    path: "/opt/{{ tool.name }}"
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: "{{ tool.name }} | extract release"
+  ansible.builtin.unarchive:
+    src: "{{ tool_archive }}"
+    dest: "/opt/{{ tool.name }}"
+    remote_src: true
+  become: true
+  when: tool_needs_install
+
+- name: "{{ tool.name }} | symlink binaries into /usr/local/bin"
+  ansible.builtin.file:
+    src: "/opt/{{ tool.name }}/{{ (tool.root ~ '/') if tool.root else '' }}{{ item }}"
+    dest: "/usr/local/bin/{{ item | basename }}"
+    state: link
+    force: true
+    mode: "0755"
+  loop: "{{ tool.binaries }}"
+  become: true
+
+- name: "{{ tool.name }} | record installed version"
+  ansible.builtin.copy:
+    content: "{{ tool.version }}\n"
+    dest: "/opt/{{ tool.name }}/.version"
+    mode: "0644"
+  become: true

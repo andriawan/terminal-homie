@@ -1,0 +1,32 @@
+---
+# Uses atuin's standalone installer (not setup.atuin.sh, which runs an
+# interactive `atuin setup` and would hang Ansible). The binary lands in
+# ~/.atuin/bin, matching the `. "$HOME/.atuin/bin/env"` line in the managed
+# .zshrc.
+#
+# ATUIN_NO_MODIFY_PATH stops the installer editing shell rc files (chezmoi owns
+# those), but it also skips writing the env file, so that file is written below.
+- name: Install atuin
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl --proto '=https' --tlsv1.2 -LsSf \
+      https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh \
+      | ATUIN_NO_MODIFY_PATH=1 sh
+  args:
+    executable: /bin/bash
+    creates: "{{ home }}/.atuin/bin/atuin"
+
+- name: Write the atuin PATH env file sourced by .zshrc
+  ansible.builtin.copy:
+    dest: "{{ home }}/.atuin/bin/env"
+    mode: "0644"
+    content: |
+      #!/bin/sh
+      # add binaries to PATH if they aren't added yet
+      case ":${PATH}:" in
+          *:"$HOME/.atuin/bin":*)
+              ;;
+          *)
+              export PATH="$HOME/.atuin/bin:$PATH"
+              ;;
+      esac

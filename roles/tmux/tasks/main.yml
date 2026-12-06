@@ -1,0 +1,7 @@
+---
+# .tmux.conf runs ~/.tmux/plugins/tpm/tpm and declares plugins there.
+- name: Install tmux plugin manager
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm.git
+    dest: "{{ home }}/.tmux/plugins/tpm"
+    depth: 1

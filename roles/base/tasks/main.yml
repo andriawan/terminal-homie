@@ -1,0 +1,24 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+  become: true
+
+# Ubuntu renames these binaries; symlink to the upstream names so dotfiles work.
+- name: Symlink fd and bat to their upstream names
+  ansible.builtin.file:
+    src: "/usr/bin/{{ item.src }}"
+    dest: "/usr/local/bin/{{ item.dest }}"
+    state: link
+    force: true
+  loop:
+    - {src: fdfind, dest: fd}
+    - {src: batcat, dest: bat}
+  become: true

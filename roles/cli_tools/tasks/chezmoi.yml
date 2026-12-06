@@ -1,0 +1,22 @@
+---
+# Chezmoi lives in ~/.local/bin so `chezmoi` works without root.
+- name: Ensure ~/.local/bin exists
+  ansible.builtin.file:
+    path: "{{ local_bin }}"
+    state: directory
+    mode: "0755"
+
+- name: Check installed chezmoi version
+  ansible.builtin.command: "{{ local_bin }}/chezmoi --version"
+  register: chezmoi_current
+  changed_when: false
+  failed_when: false
+
+- name: Download chezmoi
+  ansible.builtin.unarchive:
+    src: "{{ chezmoi_url }}"
+    dest: "{{ local_bin }}"
+    remote_src: true
+    include: [chezmoi]
+    mode: "0755"
+  when: chezmoi_version not in (chezmoi_current.stdout | default(''))

@@ -1,0 +1,30 @@
+---
+# Node is managed through nvm because the managed .zshrc loads nvm and the
+# user's workflow expects `nvm use` to work.
+- name: Install nvm
+  ansible.builtin.git:
+    repo: https://github.com/nvm-sh/nvm.git
+    dest: "{{ home }}/.nvm"
+    version: "{{ nvm_version }}"
+    depth: 1
+
+- name: Check installed nvm-managed node
+  ansible.builtin.shell: |
+    export NVM_DIR="{{ home }}/.nvm"
+    . "$NVM_DIR/nvm.sh"
+    nvm which node 2>/dev/null
+  args:
+    executable: /bin/bash
+  register: node_current
+  changed_when: false
+  failed_when: false
+
+- name: Install latest Node LTS via nvm
+  ansible.builtin.shell: |
+    export NVM_DIR="{{ home }}/.nvm"
+    . "$NVM_DIR/nvm.sh"
+    nvm install --lts
+    nvm alias default 'lts/*'
+  args:
+    executable: /bin/bash
+  when: node_current.rc != 0

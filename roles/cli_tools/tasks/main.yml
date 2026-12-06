@@ -1,0 +1,21 @@
+---
+# A deterministic scratch directory rather than a tempfile register, so that
+# `--check` runs (where a tempfile task would be skipped) still render args.
+- name: Create download directory
+  ansible.builtin.file:
+    path: "{{ download_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Install tools from GitHub releases
+  ansible.builtin.include_tasks: opt_tool.yml
+  loop: "{{ opt_tools }}"
+  loop_control:
+    loop_var: tool
+    label: "{{ tool.name }} {{ tool.version }}"
+
+- name: Install chezmoi into ~/.local/bin
+  ansible.builtin.include_tasks: chezmoi.yml
+
+- name: Install atuin into ~/.atuin/bin
+  ansible.builtin.include_tasks: atuin.yml

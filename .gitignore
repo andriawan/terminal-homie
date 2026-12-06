@@ -1,0 +1,6 @@
+*.retry
+.ansible/
+__pycache__/
+
+# local agent tooling metadata
+.commandcode/

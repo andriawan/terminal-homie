@@ -1,0 +1,24 @@
+---
+# Applies the user's chezmoi source repo.
+#
+# A fresh machine has no SSH key yet, so the SSH URL would fail on first run.
+# The repo is public, so we bootstrap over HTTPS. `chezmoi init --apply <repo>`
+# is idempotent: on an existing source dir it applies instead of re-cloning.
+- name: Apply dotfiles from chezmoi
+  ansible.builtin.command:
+    cmd: "{{ local_bin }}/chezmoi init --apply {{ dotfiles_https }}"
+  register: chezmoi_apply
+  changed_when: "'unchanged' not in (chezmoi_apply.stdout | lower)"
+
+# Once the machine has an SSH key, prefer the SSH remote so push/pull work.
+- name: Check for an SSH key
+  ansible.builtin.stat:
+    path: "{{ home }}/.ssh"
+  register: ssh_dir
+
+- name: Point the chezmoi remote at SSH
+  ansible.builtin.command:
+    cmd: "git remote set-url origin {{ dotfiles_repo }}"
+    chdir: "{{ chezmoi_source_dir }}"
+  when: ssh_dir.stat.exists
+  changed_when: false

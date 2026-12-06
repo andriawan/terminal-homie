@@ -1,0 +1,19 @@
+---
+- name: Install Determinate Nix
+  ansible.builtin.shell: |
+    curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix \
+      | sh -s -- install --no-confirm
+  args:
+    creates: "{{ nix_bin }}"
+  become: true
+
+# ansible itself is managed by nix, so a fresh machine only needs nix plus this
+# one package to bootstrap the playbook. `nix profile add` is idempotent for an
+# entry that already exists, so no pre-check is needed.
+- name: Install ansible into the nix profile
+  ansible.builtin.command: "{{ nix_bin }} profile add nixpkgs#ansible"
+  register: nix_ansible
+  changed_when: "'already' not in nix_ansible.stderr | lower"
+  failed_when:
+    - nix_ansible.rc != 0
+    - "'already' not in nix_ansible.stderr | lower"

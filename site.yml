@@ -1,0 +1,20 @@
+---
+- name: Provision CLI workstation
+  hosts: all
+  gather_facts: true
+
+  roles:
+    - role: base
+      tags: [base, packages]
+    - role: nix
+      tags: [nix]
+    - role: cli_tools
+      tags: [tools, cli_tools]
+    - role: node
+      tags: [node, nvm]
+    - role: shell
+      tags: [shell, zsh]
+    - role: dotfiles
+      tags: [dotfiles, chezmoi]
+    - role: tmux
+      tags: [tmux]

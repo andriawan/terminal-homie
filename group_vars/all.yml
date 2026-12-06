@@ -1,0 +1,58 @@
+---
+# Shared values used by every role. Keep versions here so upgrades are one-line edits.
+
+home: "{{ ansible_facts['env']['HOME'] }}"
+local_bin: "{{ home }}/.local/bin"
+nix_bin: /nix/var/nix/profiles/default/bin/nix
+
+# Architecture tokens used by upstream release asset names. Upstreams disagree
+# on the spelling, so each family gets its own mapping.
+arch: "{{ ansible_facts['architecture'] }}"
+arch_is_arm: "{{ arch in ['aarch64', 'arm64'] }}"
+# nix, lazygit, lazyssh
+os_arch: "{{ 'arm64' if arch_is_arm | bool else 'x86_64' }}"
+# yazi, atuin
+gnu_arch: "{{ 'aarch64' if arch_is_arm | bool else 'x86_64' }}"
+# chezmoi
+go_arch: "{{ 'arm64' if arch_is_arm | bool else 'amd64' }}"
+
+# Pinned upstream releases (verified against GitHub release assets).
+# atuin is not pinned: its installer always installs the current release.
+cli_versions:
+  neovim: v0.12.7
+  yazi: v26.9.1
+  lazygit: v0.67.0
+  lazyssh: v0.3.0
+
+chezmoi_version: "2.74.2"
+nvm_version: v0.41.0
+chezmoi_source_dir: "{{ home }}/.local/share/chezmoi"
+dotfiles_repo: git@github.com:andriawan/dotfiles.git
+# Public HTTPS form, used for the first clone on a machine with no SSH key.
+dotfiles_https: https://github.com/andriawan/dotfiles.git
+
+# Debian/Ubuntu packages. The TUIs that ship too slowly in apt are installed
+# from GitHub releases in the cli_tools role instead.
+base_packages:
+  - build-essential
+  - ca-certificates
+  - curl
+  - wget
+  - git
+  - git-lfs
+  - unzip
+  - zip
+  - jq
+  - vim
+  - tmux
+  - zsh
+  - keychain
+  - fzf
+  - ripgrep
+  - fd-find
+  - bat
+  - direnv
+  - wl-clipboard
+  - openssh-client
+  - python3
+  - python3-pip

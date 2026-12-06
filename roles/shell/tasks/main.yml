@@ -1,0 +1,21 @@
+---
+# .zshrc expects oh-my-zsh at $HOME/.oh-my-zsh. Clone it instead of running the
+# upstream installer, which would rewrite the chezmoi-managed .zshrc.
+- name: Install oh-my-zsh
+  ansible.builtin.git:
+    repo: https://github.com/ohmyzsh/ohmyzsh.git
+    dest: "{{ home }}/.oh-my-zsh"
+    depth: 1
+
+- name: Ensure zsh is a valid login shell
+  ansible.builtin.lineinfile:
+    path: /etc/shells
+    line: /usr/bin/zsh
+    state: present
+  become: true
+
+- name: Set zsh as the login shell
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    shell: /usr/bin/zsh
+  become: true

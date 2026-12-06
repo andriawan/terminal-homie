@@ -1,0 +1,40 @@
+---
+# Tools extracted under /opt with a symlink into /usr/local/bin.
+# `root` is the wrapper directory inside the archive ("" for flat archives).
+
+gh: https://github.com
+download_dir: /tmp/terminal-homie-downloads
+nvim_repo: "{{ gh }}/neovim/neovim/releases/download/{{ cli_versions.neovim }}"
+yazi_repo: "{{ gh }}/sxyazi/yazi/releases/download/{{ cli_versions.yazi }}"
+lazygit_repo: "{{ gh }}/jesseduffield/lazygit/releases/download/{{ cli_versions.lazygit }}"
+lazyssh_repo: "{{ gh }}/Adembc/lazyssh/releases/download/{{ cli_versions.lazyssh }}"
+
+lazygit_version: "{{ cli_versions.lazygit | regex_replace('^v', '') }}"
+
+opt_tools:
+  - name: neovim
+    version: "{{ cli_versions.neovim }}"
+    url: "{{ nvim_repo }}/nvim-linux-{{ os_arch }}.tar.gz"
+    root: "nvim-linux-{{ os_arch }}"
+    binaries: [bin/nvim]
+
+  - name: yazi
+    version: "{{ cli_versions.yazi }}"
+    url: "{{ yazi_repo }}/yazi-{{ gnu_arch }}-unknown-linux-gnu.zip"
+    root: "yazi-{{ gnu_arch }}-unknown-linux-gnu"
+    binaries: [yazi, ya]
+
+  - name: lazygit
+    version: "{{ cli_versions.lazygit }}"
+    url: "{{ lazygit_repo }}/lazygit_{{ lazygit_version }}_Linux_{{ os_arch }}.tar.gz"
+    root: ""
+    binaries: [lazygit]
+
+  - name: lazyssh
+    version: "{{ cli_versions.lazyssh }}"
+    url: "{{ lazyssh_repo }}/lazyssh_Linux_{{ os_arch }}.tar.gz"
+    root: ""
+    binaries: [lazyssh]
+
+chezmoi_repo: "{{ gh }}/twpayne/chezmoi/releases/download/v{{ chezmoi_version }}"
+chezmoi_url: "{{ chezmoi_repo }}/chezmoi_{{ chezmoi_version }}_linux_{{ go_arch }}.tar.gz"
