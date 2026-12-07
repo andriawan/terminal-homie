@@ -1,8 +1,8 @@
 # terminal-homie
 
 Ansible playbook that turns a fresh Ubuntu/Debian machine into my CLI workstation:
-terminal multiplexing, modal editing, git TUIs, fuzzy finding, shell history, and the
-dotfiles that tie them together.
+the Alacritty terminal, terminal multiplexing, modal editing, git TUIs, fuzzy finding,
+shell history, and the dotfiles that tie them together.
 
 Everything is idempotent. Running it on an already-provisioned machine converges to the
 declared state instead of reinstalling.
@@ -40,7 +40,7 @@ group_vars/all.yml        # pinned versions, package list, arch mappings, paths
 roles/
   base/       apt packages, fd/bat renames
   nix/        Determinate Nix + ansible itself
-  cli_tools/  GitHub-release TUIs, chezmoi, atuin
+  cli_tools/  GitHub-release TUIs, chezmoi, atuin, Nerd Font
   node/       nvm + Node LTS
   shell/      oh-my-zsh + zsh as login shell
   dotfiles/   chezmoi init --apply against the dotfiles repo
@@ -50,8 +50,8 @@ roles/
 ## Why each role exists
 
 **base** — Installs the Debian/Ubuntu packages that are either stable enough to trust from
-apt (`git`, `tmux`, `zsh`, `keychain`, `fzf`, `ripgrep`, `direnv`, `wl-clipboard`) or
-required as build/CLI infrastructure. Ubuntu ships `fd` as `fdfind` and `bat` as `batcat`,
+apt (`git`, `tmux`, `zsh`, `keychain`, `fzf`, `ripgrep`, `direnv`, `wl-clipboard`, `alacritty`)
+or required as build/CLI infrastructure. Ubuntu ships `fd` as `fdfind` and `bat` as `batcat`,
 so both get symlinked to their upstream names — my shell configs and muscle memory expect
 `fd` and `bat`.
 
@@ -71,6 +71,14 @@ GitHub release, extracted under `/opt/<tool>` and symlinked into `/usr/local/bin
 | `lazyssh` | `Adembc/lazyssh` release | not in apt at all |
 | `atuin` | `atuin-installer.sh` | installs to `~/.atuin/bin`, matching the `.zshrc` hook |
 | `chezmoi` | chezmoi release tarball | needed *before* dotfiles can be applied |
+| Nerd Font | `ryanoasis/nerd-fonts` zip | apt's `fonts-jetbrains-mono` has no patched glyphs |
+
+**Nerd Font** — Alacritty itself is a plain apt package, but its chezmoi-managed config
+requests `JetBrainsMono Nerd Font`, and the apt font package ships no Nerd Font glyphs. The
+role installs the patched build to `~/.local/share/fonts/JetBrainsMono`, records the version
+in the same `.version` file, and runs `fc-cache -f`. Without this, a fresh machine gets
+Alacritty with icon glyphs rendered as boxes. The archive is flat (96 `.ttf` files), so it
+extracts directly into the font directory.
 
 Version state is tracked in `/opt/<tool>/.version`, so re-running only downloads when the
 pinned version in `group_vars/all.yml` changes. Downloads land in

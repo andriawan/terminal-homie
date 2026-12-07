@@ -24,6 +24,11 @@ cli_versions:
   lazygit: v0.67.0
   lazyssh: v0.3.0
 
+# Alacritty's config asks for "JetBrainsMono Nerd Font", which is not in apt
+# (fonts-jetbrains-mono ships no Nerd Font glyphs), so the patched build comes
+# from nerd-fonts as a versioned download.
+nerd_font_version: v3.5.1
+
 chezmoi_version: "2.74.2"
 nvm_version: v0.41.0
 chezmoi_source_dir: "{{ home }}/.local/share/chezmoi"
@@ -56,3 +61,6 @@ base_packages:
   - openssh-client
   - python3
   - python3-pip
+  # Alacritty is the GUI terminal; its config is chezmoi-managed.
+  - alacritty
+  - fontconfig

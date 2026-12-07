@@ -19,3 +19,6 @@
 
 - name: Install atuin into ~/.atuin/bin
   ansible.builtin.include_tasks: atuin.yml
+
+- name: Install the Nerd Font used by the alacritty config
+  ansible.builtin.include_tasks: nerd_font.yml

@@ -1,0 +1,47 @@
+---
+# Alacritty's managed config requests "JetBrainsMono Nerd Font". apt's
+# fonts-jetbrains-mono has no patched glyphs, so pull the Nerd Font build
+# straight from nerd-fonts and drop it in the per-user font path.
+- name: Ensure user font directory exists
+  ansible.builtin.file:
+    path: "{{ home }}/.local/share/fonts/JetBrainsMono"
+    state: directory
+    mode: "0755"
+
+- name: Read installed Nerd Font version
+  ansible.builtin.slurp:
+    src: "{{ home }}/.local/share/fonts/JetBrainsMono/.version"
+  register: font_version_file
+  failed_when: false
+
+- name: Decide whether to install the Nerd Font
+  ansible.builtin.set_fact:
+    font_needs_install: >-
+      {{ font_version_file.content is not defined
+         or (font_version_file.content | b64decode | trim) != nerd_font_version }}
+
+- name: Download JetBrainsMono Nerd Font
+  ansible.builtin.get_url:
+    url: >-
+      {{ gh }}/ryanoasis/nerd-fonts/releases/download/{{ nerd_font_version }}/JetBrainsMono.zip
+    dest: "{{ download_dir }}/JetBrainsMono-{{ nerd_font_version }}.zip"
+    mode: "0644"
+  when: font_needs_install
+
+- name: Install JetBrainsMono Nerd Font
+  ansible.builtin.unarchive:
+    src: "{{ download_dir }}/JetBrainsMono-{{ nerd_font_version }}.zip"
+    dest: "{{ home }}/.local/share/fonts/JetBrainsMono"
+    remote_src: true
+  when: font_needs_install
+
+- name: Rebuild the font cache
+  ansible.builtin.command: fc-cache -f
+  changed_when: false
+  when: font_needs_install
+
+- name: Record installed Nerd Font version
+  ansible.builtin.copy:
+    content: "{{ nerd_font_version }}\n"
+    dest: "{{ home }}/.local/share/fonts/JetBrainsMono/.version"
+    mode: "0644"
