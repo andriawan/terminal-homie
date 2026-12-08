@@ -36,6 +36,10 @@ dotfiles_repo: git@github.com:andriawan/dotfiles.git
 # Public HTTPS form, used for the first clone on a machine with no SSH key.
 dotfiles_https: https://github.com/andriawan/dotfiles.git
 
+# Set to false on headless machines: skips the GUI terminal, its font, and
+# clipboard integration. Everything below is CLI-only.
+desktop: true
+
 # Debian/Ubuntu packages. The TUIs that ship too slowly in apt are installed
 # from GitHub releases in the cli_tools role instead.
 base_packages:
@@ -57,10 +61,16 @@ base_packages:
   - fd-find
   - bat
   - direnv
-  - wl-clipboard
   - openssh-client
   - python3
   - python3-pip
-  # Alacritty is the GUI terminal; its config is chezmoi-managed.
+
+# Only installed when `desktop` is true. Alacritty is a GUI terminal and its
+# config is chezmoi-managed; fontconfig is needed to register the Nerd Font;
+# wl-clipboard backs the wl-copy bindings in .tmux.conf; copyq is the GUI
+# clipboard history manager.
+desktop_packages:
   - alacritty
   - fontconfig
+  - wl-clipboard
+  - copyq

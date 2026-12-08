@@ -11,6 +11,13 @@
     state: present
   become: true
 
+- name: Install desktop packages
+  ansible.builtin.apt:
+    name: "{{ desktop_packages }}"
+    state: present
+  become: true
+  when: desktop | bool
+
 # Ubuntu renames these binaries; symlink to the upstream names so dotfiles work.
 - name: Symlink fd and bat to their upstream names
   ansible.builtin.file:
